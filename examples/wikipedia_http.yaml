@@ -1,0 +1,63 @@
+# Example: Ingest Wikipedia edits from a public HTTP source
+#
+# This uses the official Druid sample dataset.
+# Run with: python scripts/run_ingestion.py --config examples/wikipedia_http.yaml --dry-run
+
+druid_url: "http://localhost:8888"
+
+source:
+  type: "http"
+  uris:
+    - "https://druid.apache.org/data/wikipedia.json.gz"
+
+format:
+  type: "json"
+
+timestamp:
+  column: "__time"
+  format: "auto"
+
+transforms: []
+
+filter: null
+
+schema:
+  dimensions:
+    - "channel"
+    - "cityName"
+    - "comment"
+    - "countryIsoCode"
+    - "countryName"
+    - "isAnonymous"
+    - "isMinor"
+    - "isNew"
+    - "isRobot"
+    - "isUnpatrolled"
+    - "namespace"
+    - "page"
+    - "regionIsoCode"
+    - "regionName"
+    - "user"
+    - name: "added"
+      type: "long"
+    - name: "deleted"
+      type: "long"
+    - name: "delta"
+      type: "long"
+  metrics:
+    - type: "count"
+      name: "count"
+  rollup: true
+  query_granularity: "hour"
+
+partitioning:
+  segment_granularity: "DAY"
+  type: "hashed"
+  target_rows_per_segment: 5000000
+
+tuning:
+  max_rows_in_memory: 1000000
+
+publication:
+  datasource: "wikipedia"
+  append: false

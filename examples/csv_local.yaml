@@ -1,0 +1,46 @@
+# Example: Ingest a local CSV file
+#
+# Run with: python scripts/run_ingestion.py --config examples/csv_local.yaml --dry-run
+
+druid_url: "http://localhost:8888"
+
+source:
+  type: "local"
+  base_dir: "/data/input"
+  filter: "events_*.csv"
+
+format:
+  type: "csv"
+  find_columns_from_header: true
+
+timestamp:
+  column: "event_time"
+  format: "auto"
+
+transforms:
+  - name: "full_name"
+    expression: "concat(first_name, ' ', last_name)"
+
+filter:
+  type: "not"
+  children:
+    - type: "selector"
+      dimension: "status"
+      value: "test"
+
+schema:
+  dimensions: []    # Auto-detect
+  metrics: []
+  rollup: false
+  query_granularity: "none"
+
+partitioning:
+  segment_granularity: "DAY"
+  type: "dynamic"
+
+tuning:
+  max_num_concurrent_sub_tasks: 2
+
+publication:
+  datasource: "local_events"
+  append: false

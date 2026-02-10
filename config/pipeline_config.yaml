@@ -1,0 +1,113 @@
+# Apache Druid Batch Data Ingestion - Pipeline Configuration
+#
+# This configuration drives all 11 steps of the batch ingestion pipeline.
+# Modify this file to match your data source and Druid cluster.
+
+# Druid connection
+druid_url: "http://localhost:8888"
+request_timeout: 30
+sample_num_rows: 500
+
+# Step 1-2: Source type and connection
+source:
+  type: "http"
+  uris:
+    - "https://druid.apache.org/data/wikipedia.json.gz"
+  # For S3:
+  # type: "s3"
+  # uris: ["s3://my-bucket/data/events.json.gz"]
+  # properties:
+  #   accessKeyId: "..."
+  #   secretAccessKey: "..."
+  #
+  # For local files:
+  # type: "local"
+  # base_dir: "/data/input"
+  # filter: "*.json"
+
+# Step 3: Data format / parsing
+format:
+  type: "json"
+  # For CSV:
+  # type: "csv"
+  # find_columns_from_header: true
+  # delimiter: ","
+  #
+  # For TSV:
+  # type: "tsv"
+  # find_columns_from_header: true
+
+# Step 4: Timestamp configuration
+timestamp:
+  column: "__time"
+  format: "auto"
+  # missing_value: "2000-01-01T00:00:00Z"   # Use a constant if no time column
+
+# Step 5: Data transformations (optional)
+transforms: []
+  # - name: "full_location"
+  #   expression: "concat(city, ', ', state)"
+  # - name: "event_hour"
+  #   expression: "timestamp_extract(__time, 'HOUR')"
+
+# Step 6: Data filtering (optional)
+filter: null
+  # type: "selector"
+  # dimension: "country"
+  # value: "US"
+  #
+  # Boolean combination:
+  # type: "and"
+  # children:
+  #   - type: "selector"
+  #     dimension: "country"
+  #     value: "US"
+  #   - type: "not"
+  #     children:
+  #       - type: "selector"
+  #         dimension: "is_bot"
+  #         value: "true"
+
+# Step 7: Schema definition
+schema:
+  dimensions: []            # Empty = auto-detect from sample data
+  metrics: []               # Empty = no pre-aggregation
+  dimension_exclusions: []  # Columns to exclude from auto-detection
+  rollup: false
+  query_granularity: "none"
+  # Example explicit dimensions:
+  # dimensions:
+  #   - "channel"
+  #   - "cityName"
+  #   - name: "added"
+  #     type: "long"
+  #   - name: "deleted"
+  #     type: "long"
+  # Example metrics for rollup:
+  # metrics:
+  #   - type: "count"
+  #     name: "count"
+  #   - type: "longSum"
+  #     name: "added_sum"
+  #     fieldName: "added"
+
+# Step 8: Partitioning
+partitioning:
+  segment_granularity: "DAY"
+  type: "dynamic"           # Options: dynamic, hashed, range, single_dim
+  # target_rows_per_segment: 5000000
+  # max_rows_per_segment: 5000000
+  # partition_dimensions: ["country"]  # For hashed/range
+
+# Step 9: Tuning parameters
+tuning: {}
+  # max_rows_in_memory: 1000000
+  # max_bytes_in_memory: 0           # 0 = use maxRowsInMemory only
+  # max_total_rows: 20000000
+  # max_num_concurrent_sub_tasks: 4
+  # max_retry: 3
+
+# Step 10: Publication settings
+publication:
+  datasource: "wikipedia"
+  append: false             # false = overwrite, true = append

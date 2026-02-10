@@ -1,0 +1,45 @@
+# Example: Ingest Parquet files from Amazon S3
+#
+# Run with: python scripts/run_ingestion.py --config examples/s3_parquet.yaml --dry-run
+
+druid_url: "http://localhost:8888"
+
+source:
+  type: "s3"
+  prefixes:
+    - "s3://my-data-bucket/events/2024/"
+  properties:
+    accessKeyId: "${AWS_ACCESS_KEY_ID}"
+    secretAccessKey: "${AWS_SECRET_ACCESS_KEY}"
+
+format:
+  type: "parquet"
+
+timestamp:
+  column: "event_timestamp"
+  format: "auto"
+
+transforms: []
+
+filter: null
+
+schema:
+  dimensions: []    # Auto-detect from Parquet schema
+  metrics: []
+  rollup: false
+  query_granularity: "none"
+
+partitioning:
+  segment_granularity: "MONTH"
+  type: "range"
+  target_rows_per_segment: 5000000
+  partition_dimensions:
+    - "region"
+
+tuning:
+  max_num_concurrent_sub_tasks: 8
+  max_rows_in_memory: 2000000
+
+publication:
+  datasource: "s3_events"
+  append: true
